@@ -31,11 +31,12 @@ and `GOOGLE_CLOUD_PROJECT` to the Project ID. Restart the backend. This costs mo
 2. In this app open **Store settings**, fill in the three fields and press **Save and test connection**.
 
 ### Deploy to Cloud Run
-1. Create a Cloud Storage bucket for images. Keep it private.
-2. Copy `cloud-env.example.yaml` to `cloud-env.yaml` and fill it in.
-3. Run `deploy.bat`. It uses minimum 0 and maximum 1 instances, with CPU throttling on.
+Run `deploy.bat`. It reads `backend/.env`, creates a private image bucket, writes `cloud-env.yaml`
+(kept out of Git) and deploys with minimum 0 and maximum 1 instances and CPU throttling on.
+The app password is in `cloud-env.yaml`.
 
-The Cloud Run service account needs **Vertex AI User** on the project and **Storage Object Admin** on the bucket.
+The Cloud Run service account needs **Vertex AI User** and **Cloud Run Builder** on the project, and
+**Storage Object Admin** on the bucket. The script tries to grant them and lists any it could not.
 
 ### Run the tests
     cd backend

@@ -83,6 +83,53 @@ flowchart LR
 - **CPU throttling.** Cloud Run slows the CPU once a reply is sent, so AI work finishes inside the request.
 - **Mock mode.** The full app can be tested without spending money.
 
+- **Google ADK 2.** Its `Workflow` runs the two agents in order and checks their output against a schema.
+  The setup guide's `WorkflowAgent` import does not exist in the current ADK (2.17), so I used `Workflow`.
+- **Gemini 3.x.** Gemini 2.5 Flash and Pro were retired on Google Cloud on 20 October 2026.
+
+## Assumptions
+
+- The brief asks for PostgreSQL and the setup guide uses Firestore. I followed the brief.
+- The deliverables mention a "flagged student", "risk logic" and a "parent conversation log", which do not fit
+  this product. I read them as a blocked product, the approval rules, and the audit log.
+- The seller's category, SKU and price are trusted. The AI may not contradict them.
+- One small team uses the app, so one shared password is enough for a prototype.
+
+## Approval rules (the "risk" logic)
+
+| Situation | What happens |
+|---|---|
+| Title, description, studio image or on-model image is missing | Approval is blocked and logged |
+| Product is not approved | Publishing is blocked and logged |
+| Text, price or an image changes after approval | It goes back to "Needs review" |
+| The AI fails or refuses | Marked "Failed" with the reason, and nothing can be published |
+
+I chose fixed rules instead of an AI score because a wrong listing costs customer trust, the rules are easy to
+explain and test, and only a person can judge whether the AI image matches the real saree.
+
+### Sample audit log
+
+From a mock-mode run where I tried to break the rules on purpose:
+
+| Action | Detail |
+|---|---|
+| UPLOADED | 1 photo(s) |
+| AI_GENERATED | mode: mock |
+| PUBLISH_BLOCKED | status was NEEDS_REVIEW |
+| EDITED | title, description |
+| APPROVAL_BLOCKED | missing: title |
+| EDITED | title |
+| APPROVED | |
+
+## How I evaluated it
+
+- **Automated tests** cover the approval rules, uploads, login, masked password, AI failures, retry and the ADK
+  workflow with a stand-in model. One more test publishes to a real WooCommerce store: create, update without a
+  duplicate, reuse a category, and create again after deletion. It runs only when a test store is configured.
+- **By eye**, on four products with real Gemini, I compared each AI image with the original photo for colour,
+  border and motifs, and each description with what the photo shows. The findings are in the prompt log.
+- This is a small sample. I have not measured accuracy with a score.
+
 ## Known limits
 
 - One shared app password. Real use would need separate users and roles.
@@ -90,7 +137,18 @@ flowchart LR
 - Deployment settings are plain environment variables. Secret Manager would be better.
 - AI images can still change a border or motif. A person must compare them with the original photos.
 
+## What I would build next
+
+1. An automatic check that compares the AI image with the original and warns about changed borders or motifs.
+2. Separate users and roles, so the log shows who approved what.
+3. Batch upload with a background queue, then price reading from tags and ZIP/CSV export.
+4. A labelled set of saree photos to score descriptions and images after every prompt change.
+5. Secret Manager for passwords, and clean-up of replaced images in WordPress.
+
 ## Prompt log
+
+The full prompts are in `backend/app/agent.py` and `backend/app/images.py`.
+
 
 First real run: product KD-101, one photo of a reddish orange saree, category "Cotton".
 
@@ -112,3 +170,5 @@ Second run: product KD-102, a different photo (lime green saree), so this is not
 - KD-103, a photo of fabric only, was blocked once by Gemini's safety filter. The likely cause is my
   wording "remove hands ... and watermarks", so I now describe the clean scene I want instead. The cause
   is not confirmed, and the filter can still block harmless photos.
+- After that change KD-103 worked. The border and colours matched the photo, but the on-model image added
+  striped bands on the pallu that the photo does not show. This is why a person must approve every item.

@@ -1,0 +1,11 @@
+# Copy this file to cloud-env.yaml and fill it in. Never upload cloud-env.yaml to GitHub.
+AI_MODE: "gemini"
+GOOGLE_GENAI_USE_ENTERPRISE: "true"
+GOOGLE_CLOUD_PROJECT: "your-project-id"
+GOOGLE_CLOUD_LOCATION: "global"
+TEXT_MODEL: "gemini-3.8-flash"
+IMAGE_MODEL: "gemini-3.1-flash-image"
+DATABASE_URL: "your Supabase session pooler string"
+GCS_BUCKET: "your-bucket-name"
+APP_PASSWORD: "12 or more characters"
+SECRET_KEY: "long random text"

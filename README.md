@@ -109,3 +109,6 @@ Second run: product KD-102, a different photo (lime green saree), so this is not
   I added a rule to list what is there, never what is missing.
 - Once, Gemini answered without an image. The app now tries once more, shows the reason, and
   "Try again" continues from the failed step instead of paying for finished steps again.
+- KD-103, a photo of fabric only, was blocked once by Gemini's safety filter. The likely cause is my
+  wording "remove hands ... and watermarks", so I now describe the clean scene I want instead. The cause
+  is not confirmed, and the filter can still block harmless photos.

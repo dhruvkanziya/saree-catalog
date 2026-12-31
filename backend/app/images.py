@@ -13,7 +13,7 @@ KEEP_SAME = """The saree must stay the same product as in the reference photos:
 same colours, same border width and pattern, same motifs, same pallu.
 Copy only what the photos show. Do not invent motifs, figures, animals, buildings, embroidery or
 tassels. If a part of the saree is hidden or unclear in the photos, keep that part plain.
-Remove price tags, hands, clutter, text and watermarks."""
+Keep the scene clean and simple: no price tag, no clutter, no lettering."""
 
 PROMPTS = {
     "studio": "Create a studio product photo of this saree, neatly folded as a flat lay with the visible border facing up, on a plain "
